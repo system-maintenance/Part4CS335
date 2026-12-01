@@ -2,7 +2,7 @@ import sys
 import pymysql
 from getpass import getpass
 
-#This code is borrowing a bit from our NoSQL Chinook in-class activitiy
+# This code is borrowing a bit from our NoSQL Chinook in-class activitiy
 
 
 ####################
@@ -27,9 +27,9 @@ HOST = 'localhost'
 # This is for every operation in the information processing section
 # Allows the user to see what they can do
 INFORMATION = {
-	1: "Enter/Update/Delete Store Information",
-	2: "Enter/Update/Delete Customer Information",
-	3: "Enter/Update/Delete Staff Information",
+	1: "Enter/Update/Delete/Search Store Information",
+	2: "Enter/Update/Delete/Search Customer Information",
+	3: "Enter/Update/Delete/Search Staff Information",
 }
 
 # This is for the subcategories of INFORMATION
@@ -37,6 +37,7 @@ SUBINFO = {
 	1: "Enter Information",
 	2: "Update Information",
 	3: "Delete Information",
+	4: "Search Information"
 }
 
 ####################
@@ -56,7 +57,7 @@ SUBINVINTORYINFO = {
 	4: "Search Information"
 }
 
-#This is for the subcategories of INVENTORY 3
+# This is for the subcategories of INVENTORY 3
 SUBINVITORY = {
 	1: "Increase Inventory",
 	2: "Remove Inventory",
@@ -78,7 +79,7 @@ BILLING = {
 REPORTS = {
 	1: "Total Sales",
 	2: "Merchandise Stock",
-	3:"Customer Total Purchase Amount",
+	3: "Customer Total Purchase Amount",
 }
 
 ########
@@ -93,7 +94,7 @@ def main():
 		sys.exit()
 
 	print(f"\nConnected to the {DATABASE} database.\n")
-	print(f"Welcome to MuskieCo.\n")
+	print("Welcome to MuskieCo.\n")
 
 	try:
 		choice = -1
@@ -117,6 +118,9 @@ def main():
 		conn.close()
 		print("Goodbye.")
 
+
+def sleep():
+	return
 
 ##############
 # CONNECTION #
@@ -143,6 +147,19 @@ def create_connection():
 		conn = None
 
 	return conn
+
+####################
+# get to the different definitions
+####################
+
+def get_to_processing():
+	sleep(1)
+
+def get_to_merch():
+	sleep(1)
+
+def get_to_inventory():
+	sleep(1)
 
 
 ####################
@@ -341,6 +358,137 @@ def add_album(conn):
 	else:
 		conn.commit()
 		print(f"\nAlbum added with {num_tracks} track(s) successfully.")
+
+# ###########################
+
+# Code for Each Operation (see part 2)
+
+# 1.a
+def enter_store_info():
+	sleep(1)
+
+
+def update_store_info():
+	sleep(1)
+
+
+def delete_store_info():
+	sleep(1)
+
+
+def search_store_info():
+	sleep(1)
+
+
+# 1.b
+def enter_customer_info():
+	sleep(1)
+
+
+def update_customer_info():
+	sleep(1)
+
+
+def delete_customer_info():
+	sleep(1)
+
+
+def search_customer_info():
+	sleep(1)
+
+
+# 1.c
+def enter_staff_info():
+	sleep(1)
+
+
+def update_staff_info():
+	sleep(1)
+
+
+def delete_staff_info():
+	sleep(1)
+
+
+def search_staff_info():
+	sleep(1)
+
+
+# 2.a
+def enter_product_info():
+	sleep(1)
+
+
+def update_product_info():
+	sleep(1)
+
+
+def delete_product_info():
+	sleep(1)
+
+
+def search_product_info():
+	sleep(1)
+
+
+# 2.b
+def enter_discount_info():
+	sleep(1)
+
+
+def update_discount_info():
+	sleep(1)
+
+
+def delete_discount_info():
+	sleep(1)
+
+
+def search_discount_info():
+	sleep(1)
+
+
+# 2.c
+def increase_inventory():
+	sleep(1)
+
+
+def remove_inventory():
+	sleep(1)
+
+
+def search_inventory():
+	sleep(1)
+
+
+# 3.a
+def generate_member_rewards():
+	sleep(1)
+
+
+# 3.b
+def generate_staff_rewards():
+	sleep(1)
+
+
+# 3.c
+def run_transaction():
+	sleep(1)
+
+
+# 4.a
+def total_sales():
+	sleep(1)
+
+
+# 4.b
+def merch_stock():
+	sleep(1)
+
+
+# 4.c
+def customers_total():
+	sleep(1)
 
 
 if __name__ == "__main__":
