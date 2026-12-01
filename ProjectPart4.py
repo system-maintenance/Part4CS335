@@ -471,10 +471,22 @@ def generate_staff_rewards():
 	sleep(1)
 
 
-# 3.c
+# 3.c NOTE: this is a bit different then all the others
+#run_transaction should use the below operations in it
 def run_transaction():
 	sleep(1)
 
+def check_sale(): 
+	sleep(1)
+
+
+def apply_discount():
+	sleep(1)
+
+
+def calculate_total_of_transaction():
+	sleep(1)
+	
 
 # 4.a
 def total_sales():
