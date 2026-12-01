@@ -1,0 +1,347 @@
+import sys
+import pymysql
+from getpass import getpass
+
+#This code is borrowing a bit from our NoSQL Chinook in-class activitiy
+
+
+####################
+# GLOBAL CONSTANTS #
+####################
+
+OPERATIONS = {
+	1: "Information Processing",
+	2: "Inventory Records",
+	3: "Billing and Transaction Records",
+	4: "Reports", 
+	5: "Quit",
+}
+QUIT = 5
+DATABASE = 'MuskieCo'
+HOST = 'localhost'
+
+####################
+# Information Processing Display #
+####################
+
+# This is for every operation in the information processing section
+# Allows the user to see what they can do
+INFORMATION = {
+	1: "Enter/Update/Delete Store Information",
+	2: "Enter/Update/Delete Customer Information",
+	3: "Enter/Update/Delete Staff Information",
+}
+
+# This is for the subcategories of INFORMATION
+SUBINFO = {
+	1: "Enter Information",
+	2: "Update Information",
+	3: "Delete Information",
+}
+
+####################
+# Inventory Management Display #
+####################
+
+INVENTORY = {
+	1: "Enter/Update/Delete/Search Product Information",
+	2: "Enter/Update/Delete/Search Discount Information",
+	3: "Increase/Remove/Search Inventory",
+}
+# This is for the subcategories of INVENTORY 1-2
+SUBINVINTORYINFO = {
+	1: "Enter Information",
+	2: "Update Information",
+	3: "Delete Information",
+	4: "Search Information"
+}
+
+#This is for the subcategories of INVENTORY 3
+SUBINVITORY = {
+	1: "Increase Inventory",
+	2: "Remove Inventory",
+	3: "Search Inventory",
+}
+
+####################
+# Billing and Transaction Records Display #
+####################
+BILLING = {
+	1: "Generate Monthly Member Reward Notice",
+	2: "Generate Employee Reward Check",
+	3: "Record New Transaction",
+}
+
+####################
+# Reports Display #
+####################
+REPORTS = {
+	1: "Total Sales",
+	2: "Merchandise Stock",
+	3:"Customer Total Purchase Amount",
+}
+
+########
+# MAIN #
+########
+
+
+def main():
+	# establish DB connection
+	conn = create_connection()
+	if conn is None:
+		sys.exit()
+
+	print(f"\nConnected to the {DATABASE} database.\n")
+	print(f"Welcome to MuskieCo.\n")
+
+	try:
+		choice = -1
+		while choice != QUIT: 
+			choice = get_user_choice()
+
+			print(f"Which task would you like to perform?\n")
+			print(f"--- {OPERATIONS[choice]} ---")
+
+			if choice == 1:
+				sleep(1)
+			elif choice == 2:
+				sleep(1)
+			elif choice == 3:
+				sleep(1)
+			elif choice == 4:
+				sleep(1)
+
+
+	finally:
+		conn.close()
+		print("Goodbye.")
+
+
+##############
+# CONNECTION #
+##############
+
+def create_connection():
+	""" 
+	Create a connection to the given database 
+	Returns:
+		conn: Connection object (or None if unsuccessful)
+	"""
+	username = prompt_for_string("Username: ")
+	password = getpass("Password: ")
+
+	try:
+		conn = pymysql.connect(
+			host=HOST,
+			user=username,
+			password=password,
+			database=DATABASE,
+		) # note that autocommit is False by default!
+	except pymysql.MySQLError as e:
+		print('Cannot connect to database:', e)
+		conn = None
+
+	return conn
+
+
+####################
+# USER INPUT HELPERS
+####################
+
+def get_user_choice():
+	""" 
+	Gets the operation the user wants to perform 
+	Returns:
+		choice: the number corresponding to the operation
+	"""
+	choice = -1
+	min_choice = min(OPERATIONS.keys())
+	max_choice = max(OPERATIONS.keys())
+
+	print("\nWhat operation would you like to perform?")
+	for key, value in OPERATIONS.items():
+		print(f"  {key}. {value}")
+		
+	while choice < min_choice or choice > max_choice:
+		choice = prompt_for_int(f"Enter the number between {min_choice} and {max_choice} corresponding to your choice: ")
+
+	return choice
+
+
+def prompt_for_string(prompt):
+	""" 
+	Reads a string from the user 
+	Returns:
+		the string entered
+	"""
+	return input(prompt).strip()
+
+
+def prompt_for_int(prompt):
+	""" 
+	Reads an int from the user 
+	Returns:
+		the int entered
+	"""
+	value = None
+	while value is None:
+		try:
+			value = int(input(prompt))
+		except ValueError:
+			print("Please enter an int.")
+
+	return value
+
+
+def prompt_for_float(prompt):
+	""" 
+	Reads a float from the user 
+	Returns:
+		the float entered
+	"""
+	value = None
+	while value is None:
+		try:
+			value = float(input(prompt))
+		except ValueError:
+			print("Please enter a float.")
+	return value
+
+
+##############
+# OPERATIONS #
+##############
+
+def print_table(conn):
+	"""
+	Prints all contents of a selected table
+	Params:
+		conn: Connection object
+	"""
+	try:
+		with conn.cursor() as cur:
+			cur.execute("SHOW TABLES;")
+			tables = cur.fetchall() # fetchone()
+
+			i = 0
+			for row in tables:
+				print(f" {i}. {row[0]}")
+				i += 1
+
+			# let's avoid SQL injection here...
+			table_num = prompt_for_int("Which table would you like to print? (enter the corresponding number) ")
+			table_name = tables[table_num][0]
+			sql_select_all = f"SELECT * FROM `{table_name}`;"
+			print(sql_select_all)
+			cur.execute(sql_select_all)
+
+			row = cur.fetchone()
+			while row is not None:
+				print(row)
+				row = cur.fetchone()
+
+	except pymysql.MySQLError as e:
+		print("Could not read table:", e)
+
+	
+def add_employee(conn):
+	""" 
+	Handles all logic to add an employee to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the employee.")
+		new_tuple = (
+			prompt_for_int("Employee ID: "),
+			prompt_for_string("Last name: "),
+			prompt_for_string("First name: "),
+			prompt_for_string("Title: "),
+			prompt_for_int("Supervisor's Employee ID: "),
+			prompt_for_string("Birth date: "),
+			prompt_for_string("Hire date: "),
+			prompt_for_string("Address: "),
+			prompt_for_string("City: "),
+			prompt_for_string("State: "),
+			prompt_for_string("Country: "),
+			prompt_for_string("Postal code: "),
+			prompt_for_string("Phone: "),
+			prompt_for_string("Fax: "),
+			prompt_for_string("Email: ")
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Employee
+				VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Employee did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add employee (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"\nEmployee added successfully.")
+
+
+
+def add_album(conn):
+	""" 
+	Handles all logic to add a new album to the database,
+	including its corresponding tracks
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the album.")
+		album_id = prompt_for_int("Album ID: ")
+		new_tuple = (
+			album_id,
+			prompt_for_string("Title: "),
+			prompt_for_int("Artist ID: ")
+		)
+
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_album = """
+				INSERT INTO Album 
+				VALUES (%s, %s, %s);
+				"""
+			cur.execute(sql_insert_album, new_tuple)
+
+			# Tracks
+			print("\nNext enter the following information about the album's tracks.")
+			num_tracks = prompt_for_int("How many tracks are there? ")
+			for x in range(num_tracks):
+				new_tuple = (
+					prompt_for_string("Name: "),
+					album_id,
+					prompt_for_int("Media Type ID: "),
+					prompt_for_int("Genre ID: "),
+					prompt_for_string("Composer: "),
+					prompt_for_int("Length in milliseconds: "),
+					prompt_for_int("Size in bytes: "),
+					prompt_for_float("Unit price: "),
+				)
+				
+				sql_insert_track = """
+					INSERT INTO Track
+					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
+					"""
+				cur.execute(sql_insert_track, new_tuple)
+	
+	except pymysql.MySQLError as e:
+		conn.rollback()
+		print(f"\nCould not add album and/or tracks (rolled back): {e}")
+
+	else:
+		conn.commit()
+		print(f"\nAlbum added with {num_tracks} track(s) successfully.")
+
+
+if __name__ == "__main__":
+	main()
