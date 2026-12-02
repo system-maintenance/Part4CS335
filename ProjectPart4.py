@@ -158,7 +158,56 @@ def main():
 						search_staff_info()
 
 			elif choice == 2:
-				sleep(1)
+				choice_a = -1
+				print("\nWhat operation would you like to perform?")
+				for key, value in INVENTORY.items():
+					print(f"  {key}. {value}")
+				choice_a = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
+
+				
+				if choice_a == 1:
+					choice_b = -1
+					for key, value in SUBINVINTORYINFO.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
+					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
+					if choice_b == 1:
+						enter_product_info()
+					elif choice_b == 2:
+						update_product_info()
+					elif choice_b == 3:
+						delete_product_info()
+					elif choice_b == 4:
+						search_product_info()
+
+				elif choice_a == 2:
+					choice_b = -1
+					for key, value in SUBINVINTORYINFO.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
+					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
+					if choice_b == 1:
+						enter_discount_info()
+					elif choice_b == 2:
+						update_discount_info()
+					elif choice_b == 3:
+						delete_discount_info()
+					elif choice_b == 4:
+						search_discount_info()
+
+				elif choice_a == 3:
+					choice_b = -1
+					for key, value in SUBINVITORY.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
+					print(f"--- {SUBINVITORY[choice_b]} ---")
+					if choice_b == 1:
+						increase_inventory()
+					elif choice_b == 2:
+						remove_inventory()
+					elif choice_b == 3:
+						search_inventory()
+
 			elif choice == 3:
 				sleep(1)
 			elif choice == 4:
@@ -466,49 +515,49 @@ def search_staff_info():
 
 # 2.a
 def enter_product_info():
-	sleep(1)
+	sleep()
 
 
 def update_product_info():
-	sleep(1)
+	sleep()
 
 
 def delete_product_info():
-	sleep(1)
+	sleep()
 
 
 def search_product_info():
-	sleep(1)
+	sleep()
 
 
 # 2.b
 def enter_discount_info():
-	sleep(1)
+	sleep()
 
 
 def update_discount_info():
-	sleep(1)
+	sleep()
 
 
 def delete_discount_info():
-	sleep(1)
+	sleep()
 
 
 def search_discount_info():
-	sleep(1)
+	sleep()
 
 
 # 2.c
 def increase_inventory():
-	sleep(1)
+	sleep()
 
 
 def remove_inventory():
-	sleep(1)
+	sleep()
 
 
 def search_inventory():
-	sleep(1)
+	sleep()
 
 
 # 3.a
