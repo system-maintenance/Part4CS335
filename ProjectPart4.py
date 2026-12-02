@@ -121,11 +121,11 @@ def main():
 					if choice_b == 1:
 						enter_store_info(conn)
 					elif choice_b == 2:
-						update_store_info()
+						update_store_info(conn)
 					elif choice_b == 3:
-						delete_store_info()
+						delete_store_info(conn)
 					elif choice_b == 4:
-						search_store_info()
+						search_store_info(conn)
 
 				elif choice_a == 2:
 					choice_b = -1
@@ -134,13 +134,13 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
-						enter_customer_info()
+						enter_customer_info(conn)
 					elif choice_b == 2:
-						update_customer_info()
+						update_customer_info(conn)
 					elif choice_b == 3:
-						delete_customer_info()
+						delete_customer_info(conn)
 					elif choice_b == 4:
-						search_customer_info()
+						search_customer_info(conn)
 
 				elif choice_a == 3:
 					choice_b = -1
@@ -149,13 +149,13 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
-						enter_staff_info()
+						enter_staff_info(conn)
 					elif choice_b == 2:
-						update_staff_info()
+						update_staff_info(conn)
 					elif choice_b == 3:
-						delete_staff_info()
+						delete_staff_info(conn)
 					elif choice_b == 4:
-						search_staff_info()
+						search_staff_info(conn)
 
 			elif choice == 2:
 				choice_a = -1
@@ -172,13 +172,13 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
 					if choice_b == 1:
-						enter_product_info()
+						enter_product_info(conn)
 					elif choice_b == 2:
-						update_product_info()
+						update_product_info(conn)
 					elif choice_b == 3:
-						delete_product_info()
+						delete_product_info(conn)
 					elif choice_b == 4:
-						search_product_info()
+						search_product_info(conn)
 
 				elif choice_a == 2:
 					choice_b = -1
@@ -187,13 +187,13 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
 					if choice_b == 1:
-						enter_discount_info()
+						enter_discount_info(conn)
 					elif choice_b == 2:
-						update_discount_info()
+						update_discount_info(conn)
 					elif choice_b == 3:
-						delete_discount_info()
+						delete_discount_info(conn)
 					elif choice_b == 4:
-						search_discount_info()
+						search_discount_info(conn)
 
 				elif choice_a == 3:
 					choice_b = -1
@@ -202,11 +202,11 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
 					print(f"--- {SUBINVITORY[choice_b]} ---")
 					if choice_b == 1:
-						increase_inventory()
+						increase_inventory(conn)
 					elif choice_b == 2:
-						remove_inventory()
+						remove_inventory(conn)
 					elif choice_b == 3:
-						search_inventory()
+						search_inventory(conn)
 
 			elif choice == 3:
 				sleep(1)
@@ -494,138 +494,168 @@ def enter_store_info(conn):
 		print(f"\Store added successfully.")
 
 
-def update_store_info():
+def update_store_info(conn):
 	sleep()
 
 
-def delete_store_info():
+def delete_store_info(conn):
 	sleep()
 
 
-def search_store_info():
+def search_store_info(conn):
 	sleep()
 
 
 # 1.b
-def enter_customer_info():
+def enter_customer_info(conn):
+	""" 
+	Handles all logic to add a customer to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the customer.")
+		new_tuple = (
+			prompt_for_int("Customer ID: "),
+			prompt_for_string("First Name: "),
+			prompt_for_string("Last Name: "),
+			prompt_for_string("Email: "),
+			prompt_for_string("Phone: "),
+			prompt_for_string("Address: "),
+			prompt_for_int("Status: (1 = Member or 0 = Not)")
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Customer
+				VALUES (%s, %s, %s, %s, %s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Customer did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add customer (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"\Customer added successfully.")
+
+def update_customer_info(conn):
 	sleep()
 
 
-def update_customer_info():
+def delete_customer_info(conn):
 	sleep()
 
 
-def delete_customer_info():
-	sleep()
-
-
-def search_customer_info():
+def search_customer_info(conn):
 	sleep()
 
 
 # 1.c
-def enter_staff_info():
+def enter_staff_info(conn):
 	sleep()
 
 
-def update_staff_info():
+def update_staff_info(conn):
 	sleep()
 
 
-def delete_staff_info():
+def delete_staff_info(conn):
 	sleep()
 
 
-def search_staff_info():
+def search_staff_info(conn):
 	sleep()
 
 
 # 2.a
-def enter_product_info():
+def enter_product_info(conn):
 	sleep()
 
 
-def update_product_info():
+def update_product_info(conn):
 	sleep()
 
 
-def delete_product_info():
+def delete_product_info(conn):
 	sleep()
 
 
-def search_product_info():
+def search_product_info(conn):
 	sleep()
 
 
 # 2.b
-def enter_discount_info():
+def enter_discount_info(conn):
 	sleep()
 
 
-def update_discount_info():
+def update_discount_info(conn):
 	sleep()
 
 
-def delete_discount_info():
+def delete_discount_info(conn):
 	sleep()
 
 
-def search_discount_info():
+def search_discount_info(conn):
 	sleep()
 
 
 # 2.c
-def increase_inventory():
+def increase_inventory(conn):
 	sleep()
 
 
-def remove_inventory():
+def remove_inventory(conn):
 	sleep()
 
 
-def search_inventory():
+def search_inventory(conn):
 	sleep()
 
 
 # 3.a
-def generate_member_rewards():
+def generate_member_rewards(conn):
 	sleep(1)
 
 
 # 3.b
-def generate_staff_rewards():
+def generate_staff_rewards(conn):
 	sleep(1)
 
 
 # 3.c NOTE: this is a bit different then all the others
 #run_transaction should use the below operations in it
-def run_transaction():
+def run_transaction(conn):
 	sleep(1)
 
-def check_sale(): 
-	sleep(1)
-
-
-def apply_discount():
+def check_sale(conn): 
 	sleep(1)
 
 
-def calculate_total_of_transaction():
+def apply_discount(conn):
+	sleep(1)
+
+
+def calculate_total_of_transaction(conn):
 	sleep(1)
 
 
 # 4.a
-def total_sales():
+def total_sales(conn):
 	sleep(1)
 
 
 # 4.b
-def merch_stock():
+def merch_stock(conn):
 	sleep(1)
 
 
 # 4.c
-def customers_total():
+def customers_total(conn):
 	sleep(1)
 
 
