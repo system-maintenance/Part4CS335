@@ -101,11 +101,62 @@ def main():
 		while choice != QUIT: 
 			choice = get_user_choice()
 
-			print(f"Which task would you like to perform?\n")
-			print(f"--- {OPERATIONS[choice]} ---")
+			print("Which task would you like to perform?\n")
+			print(f"--- {OPERATIONS[choice]} ---\n")
 
 			if choice == 1:
-				sleep(1)
+				choice_a = -1
+				print("\nWhat operation would you like to perform?")
+				for key, value in INFORMATION.items():
+					print(f"  {key}. {value}")
+				choice_a = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
+
+				
+				if choice_a == 1:
+					choice_b = -1
+					for key, value in SUBINFO.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
+					print(f"--- {SUBINFO[choice_b]} ---")
+					if choice_b == 1:
+						enter_store_info()
+					elif choice_b == 2:
+						update_store_info()
+					elif choice_b == 3:
+						delete_store_info()
+					elif choice_b == 4:
+						search_store_info()
+
+				elif choice_a == 2:
+					choice_b = -1
+					for key, value in SUBINFO.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
+					print(f"--- {SUBINFO[choice_b]} ---")
+					if choice_b == 1:
+						enter_customer_info()
+					elif choice_b == 2:
+						update_customer_info()
+					elif choice_b == 3:
+						delete_customer_info()
+					elif choice_b == 4:
+						search_customer_info()
+
+				elif choice_a == 3:
+					choice_b = -1
+					for key, value in SUBINFO.items():
+						print(f"  {key}. {value}")
+					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
+					print(f"--- {SUBINFO[choice_b]} ---")
+					if choice_b == 1:
+						enter_staff_info()
+					elif choice_b == 2:
+						update_staff_info()
+					elif choice_b == 3:
+						delete_staff_info()
+					elif choice_b == 4:
+						search_staff_info()
+
 			elif choice == 2:
 				sleep(1)
 			elif choice == 3:
@@ -184,7 +235,6 @@ def get_user_choice():
 		choice = prompt_for_int(f"Enter the number between {min_choice} and {max_choice} corresponding to your choice: ")
 
 	return choice
-
 
 def prompt_for_string(prompt):
 	""" 
@@ -365,53 +415,53 @@ def add_album(conn):
 
 # 1.a
 def enter_store_info():
-	sleep(1)
+	sleep()
 
 
 def update_store_info():
-	sleep(1)
+	sleep()
 
 
 def delete_store_info():
-	sleep(1)
+	sleep()
 
 
 def search_store_info():
-	sleep(1)
+	sleep()
 
 
 # 1.b
 def enter_customer_info():
-	sleep(1)
+	sleep()
 
 
 def update_customer_info():
-	sleep(1)
+	sleep()
 
 
 def delete_customer_info():
-	sleep(1)
+	sleep()
 
 
 def search_customer_info():
-	sleep(1)
+	sleep()
 
 
 # 1.c
 def enter_staff_info():
-	sleep(1)
+	sleep()
 
 
 def update_staff_info():
-	sleep(1)
+	sleep()
 
 
 def delete_staff_info():
-	sleep(1)
+	sleep()
 
 
 def search_staff_info():
-	sleep(1)
+	sleep()
 
 
 # 2.a
@@ -486,7 +536,7 @@ def apply_discount():
 
 def calculate_total_of_transaction():
 	sleep(1)
-	
+
 
 # 4.a
 def total_sales():
