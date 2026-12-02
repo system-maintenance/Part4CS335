@@ -119,7 +119,7 @@ def main():
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
-						enter_store_info()
+						enter_store_info(conn)
 					elif choice_b == 2:
 						update_store_info()
 					elif choice_b == 3:
@@ -463,8 +463,35 @@ def add_album(conn):
 # Code for Each Operation (see part 2)
 
 # 1.a
-def enter_store_info():
-	sleep()
+def enter_store_info(conn):
+	""" 
+	Handles all logic to add a store to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the store.")
+		new_tuple = (
+			prompt_for_int("Store ID: "),
+			prompt_for_string("Address: "),
+			prompt_for_string("Phone: "),
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Store
+				VALUES (%s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Store did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add store (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"\Store added successfully.")
 
 
 def update_store_info():
