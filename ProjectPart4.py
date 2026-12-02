@@ -521,7 +521,7 @@ def update_store_info(conn):
 			query = """
 					UPDATE Store
 					SET storeAddress = %s
-					WHERE storeID = %s
+					WHERE storeID = %s;
 					"""
 	
 		elif choice == 2:
@@ -529,7 +529,7 @@ def update_store_info(conn):
 			query = """
 							UPDATE Store
 							SET phoneNumber = %s
-							WHERE storeID = %s
+							WHERE storeID = %s;
 					"""
 
 		elif choice == 3:
@@ -539,7 +539,7 @@ def update_store_info(conn):
 							UPDATE Store
 							SET storeAddress = %s,
 							phoneNumber = %s
-							WHERE storeID = %s
+							WHERE storeID = %s;
 							"""
 
 		conn.begin()
@@ -560,8 +560,25 @@ def update_store_info(conn):
 
 
 def delete_store_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to remove a store to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		storeid = prompt_for_int("\nPlease enter the Store ID you want deleted: ")
+		conn.begin()
+		with conn.cursor() as cur:
+			lines_affected = cur.execute("DELETE FROM Store WHERE storeID = %s;",(storeid,))
+			if lines_affected != 1:
+				raise ValueError("Deleting one tuple to Store did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not delete store (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Store deleted successfully.")
 
 def search_store_info(conn):
 	sleep()
@@ -607,8 +624,25 @@ def update_customer_info(conn):
 
 
 def delete_customer_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to remove a customer from the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		customerid = prompt_for_int("\nPlease enter the Customer ID you want deleted: ")
+		conn.begin()
+		with conn.cursor() as cur:
+			lines_affected = cur.execute("DELETE FROM Customer WHERE customerID = %s;",(customerid,))
+			if lines_affected != 1:
+				raise ValueError("Deleting one tuple to Store did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not delete customer (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Customer deleted successfully.")
 
 def search_customer_info(conn):
 	sleep()
