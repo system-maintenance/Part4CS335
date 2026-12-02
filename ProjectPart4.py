@@ -581,9 +581,38 @@ def delete_store_info(conn):
 		conn.commit()
 		print(f"Store deleted successfully.")
 
-def search_store_info(conn):
-	sleep()
 
+def search_store_info(conn):
+	STOREOPS = {
+		1: "Search by Store ID",
+		2: "Search by Address",
+		3: "Search by Phone",
+	}
+	try:
+		choice = -1
+		print("\nWhat operation would you like to perform?")
+		for key, value in STOREOPS.items():
+			print(f"  {key}. {value}")
+		choice = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
+		if choice == 1:
+			lookup = prompt_for_int(f"Enter the Store ID to look for: ")
+			query = """SELECT * FROM Store WHERE storeID = %s"""
+		if choice == 2:
+			lookup = prompt_for_string(f"Enter the address to look for: ")
+			query = """SELECT * FROM Store WHERE storeAddress = %s"""
+		if choice == 3:
+			lookup = prompt_for_string(f"Enter the phone number to look for: ")
+			query = """SELECT * FROM Store WHERE phoneNumber = %s"""
+		conn.begin()
+		with conn.cursor() as cur:
+			cur.execute(query,(lookup,))
+			result = cur.fetchone() 
+			if result:
+				print("Store found!", result)
+			else:
+				print("No store found with that information\n")
+	except (pymysql.MySQLError, ValueError) as e:
+		print("Error, try again")
 
 # 1.b
 def enter_customer_info(conn):
@@ -621,7 +650,107 @@ def enter_customer_info(conn):
 		print(f"Customer added successfully.")
 
 def update_customer_info(conn):
-	sleep()
+	""" 
+	Handles all logic to update a customer in the database
+	Params:
+		conn: Connection object
+	"""
+	PARAMETERS = {
+		1: "Change First Name",
+		2: "Change Last Name",
+		3: "Change Email",
+		4: "Change Phone",
+		5: "Change Address",
+		6: "Change Status",
+	}
+	
+	try:
+		change = ""
+		print("\nWhat operations would you like to perform, list them in answer?")
+		for key, value in PARAMETERS.items():
+			print(f"  {key}. {value}")
+		choice = prompt_for_int("Enter operation numbers with no spaces (e.g. 0123): ")
+		choice_str = str(choice)
+		customerid = prompt_for_int("\nPlease enter the Customer ID you want information changed for: ")
+
+		conn.begin()
+		
+		if "1" in choice_str:
+			change = prompt_for_string("First Name: ")
+			query = """
+					UPDATE Customer
+					SET firstName = %s
+					WHERE customerid = %s;
+					"""
+			update_customer_run(conn, query, change, customerid)
+		if "2" in choice_str:
+					change = prompt_for_string("Last Name: ")
+					query = """
+							UPDATE Customer
+							SET lastName = %s
+							WHERE customerid = %s;
+							"""
+					update_customer_run(conn, query, change, customerid)
+
+		if "3" in choice_str:
+			change = prompt_for_string("Email: ")
+			query = """
+					UPDATE Customer
+					SET email = %s
+					WHERE customerid = %s;
+					"""
+			update_customer_run(conn, query, change, customerid)
+
+		if "4" in choice_str:
+			change = prompt_for_string("Phone Number: ")
+			query = """
+					UPDATE Customer
+					SET phone = %s
+					WHERE customerid = %s;
+					"""
+			update_customer_run(conn, query, change, customerid)
+
+		if "5" in choice_str:
+			change = prompt_for_string("Address: ")
+			query = """
+					UPDATE Customer
+					SET Address = %s
+					WHERE customerid = %s;
+					"""
+			update_customer_run(conn, query, change, customerid)
+
+		if "6" in choice_str:
+			change = prompt_for_int("Status: ")
+			query = """
+					UPDATE Customer
+					SET status = %s
+					WHERE customerid = %s;
+					"""
+			update_customer_run(conn, query, change, customerid)
+
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not update customer (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Customer updated successfully.")
+
+
+def update_customer_run(conn, query, change, customerid):
+	""" 
+		Handles all logic to actually put the different queries of updates
+		 to a customer into the database
+		Params:
+			conn: Connection object
+			query: the SQL query being run
+			change: what the value is being changed to
+			customerid: Customer ID of customer being changed
+	"""
+	with conn.cursor() as cur:
+		lines_affected = cur.execute(query, (change, customerid))
+	if lines_affected != 1:
+			raise ValueError("Updating customer did not effect row.")
 
 
 def delete_customer_info(conn):
@@ -645,8 +774,59 @@ def delete_customer_info(conn):
 		conn.commit()
 		print(f"Customer deleted successfully.")
 
+
 def search_customer_info(conn):
-	sleep()
+	""" 
+		Handles all logic to search for a customer from the database
+		Params:
+			conn: Connection object
+	"""
+	CUSTOPS = {
+		1: "Search by Customer ID",
+		2: "Search by First Name",
+		3: "Search by Last Name",
+		4: "Search by Email",
+		5: "Search by Phone",
+		6: "Search by Address",
+		7: "Search by Status",
+	}
+	try:
+		choice = -1
+		print("\nWhat operation would you like to perform?")
+		for key, value in CUSTOPS.items():
+			print(f"  {key}. {value}")
+		choice = prompt_for_int(f"Enter the number between 1 and 7 corresponding to your choice: ")
+		if choice == 1:
+			lookup = prompt_for_int(f"Enter the Store ID to look for: ")
+			query = """SELECT * FROM Customer WHERE customerID = %s"""
+		if choice == 2:
+			lookup = prompt_for_string(f"Enter the address to look for: ")
+			query = """SELECT * FROM Customer WHERE firstName = %s"""
+		if choice == 3:
+			lookup = prompt_for_string(f"Enter the phone number to look for: ")
+			query = """SELECT * FROM Customer WHERE lastName = %s"""
+		if choice == 4:
+			lookup = prompt_for_int(f"Enter the Store ID to look for: ")
+			query = """SELECT * FROM Customer WHERE email = %s"""
+		if choice == 5:
+			lookup = prompt_for_string(f"Enter the address to look for: ")
+			query = """SELECT * FROM Customer WHERE phone = %s"""
+		if choice == 6:
+			lookup = prompt_for_string(f"Enter the phone number to look for: ")
+			query = """SELECT * FROM Customer WHERE address = %s"""
+		if choice == 7:
+			lookup = prompt_for_string(f"Enter the status to look for: ")
+			query = """SELECT * FROM Customer WHERE status = %s"""
+		conn.begin()
+		with conn.cursor() as cur:
+			cur.execute(query,(lookup,))
+			result = cur.fetchall() 
+			if result:
+				print("Customer found!", result)
+			else:
+				print("No customer found with that information\n")
+	except (pymysql.MySQLError, ValueError) as e:
+		print("Error, try again")
 
 
 # 1.c
@@ -815,8 +995,26 @@ def update_discount_info(conn):
 
 
 def delete_discount_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to remove a Discount from the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		startdate = prompt_for_int("\nPlease enter the discount start date you want deleted: ")
+		productID = prompt_for_int("\nPlease enter the Product ID of the discount you want deleted: ")
+		conn.begin()
+		with conn.cursor() as cur:
+			lines_affected = cur.execute("DELETE FROM Discount WHERE productID = %s AND startDate = %s;",(productID, startDate,))
+			if lines_affected != 1:
+				raise ValueError("Deleting one tuple from Discount did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not delete product (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Discount deleted successfully.")
 
 def search_discount_info(conn):
 	sleep()
