@@ -462,6 +462,7 @@ def add_album(conn):
 
 # Code for Each Operation (see part 2)
 
+
 # 1.a
 def enter_store_info(conn):
 	""" 
@@ -690,8 +691,25 @@ def update_staff_info(conn):
 
 
 def delete_staff_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to remove a staff member to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		staffid = prompt_for_int("\nPlease enter the Staff ID you want deleted: ")
+		conn.begin()
+		with conn.cursor() as cur:
+			lines_affected = cur.execute("DELETE FROM Staff WHERE staffID = %s;",(staffid,))
+			if lines_affected != 1:
+				raise ValueError("Deleting one tuple to Store did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not delete staff member (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Staff member deleted successfully.")
 
 def search_staff_info(conn):
 	sleep()
@@ -699,7 +717,35 @@ def search_staff_info(conn):
 
 # 2.a
 def enter_product_info(conn):
-	sleep()
+	""" 
+	Handles all logic to add a product to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the product.")
+		new_tuple = (
+			prompt_for_int("Product ID: "),
+			prompt_for_string("Product Name: "),
+			prompt_for_string("Buy Price: "),
+			prompt_for_string("Sell Price: "),
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Merchandise
+				VALUES (%s, %s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Merchandise did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add product (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Product added successfully.")
 
 
 def update_product_info(conn):
@@ -707,17 +753,62 @@ def update_product_info(conn):
 
 
 def delete_product_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to remove a product to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		productid = prompt_for_int("\nPlease enter the Product ID you want deleted: ")
+		conn.begin()
+		with conn.cursor() as cur:
+			lines_affected = cur.execute("DELETE FROM Merchandise WHERE productID = %s;",(productid,))
+			if lines_affected != 1:
+				raise ValueError("Deleting one tuple to Product did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not delete product (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Product deleted successfully.")
 
 def search_product_info(conn):
 	sleep()
 
-
+#Might want to adjust code for dollars/percent off
 # 2.b
 def enter_discount_info(conn):
-	sleep()
-
+	""" 
+	Handles all logic to add a discount to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the discount.")
+		new_tuple = (
+			prompt_for_string("Start Date: "),
+			prompt_for_string("End Date: "),
+			prompt_for_int("Dollars Off: "),
+			prompt_for_int("Percent Off: "),
+			prompt_for_int("Product ID: "),
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Discount
+				VALUES (%s, %s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Discount did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add discount (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Discount added successfully.")
 
 def update_discount_info(conn):
 	sleep()
