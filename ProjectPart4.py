@@ -491,11 +491,72 @@ def enter_store_info(conn):
 	else:
 		input("Press enter to commit...")
 		conn.commit()
-		print(f"\Store added successfully.")
+		print(f"Store added successfully.")
 
 
 def update_store_info(conn):
-	sleep()
+	""" 
+	Handles all logic to update a store in the database
+	Params:
+		conn: Connection object
+	"""
+	PARAMETERS = {
+		1: "Change Address",
+		2: "Change Phone",
+		3: "Change Both",
+	}
+	
+	try:
+		choice = -1
+		print("\nWhat operation would you like to perform?")
+		for key, value in PARAMETERS.items():
+			print(f"  {key}. {value}")
+		choice = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
+		storeid = prompt_for_int("\nPlease enter the Store ID you want information changed for: ")
+		address = -1
+		phone = -1
+		
+		if choice == 1:
+			change = prompt_for_string("Address: ")
+			query = """
+					UPDATE Store
+					SET storeAddress = %s
+					WHERE storeID = %s
+					"""
+	
+		elif choice == 2:
+			change = prompt_for_string("Phone: ")
+			query = """
+							UPDATE Store
+							SET phoneNumber = %s
+							WHERE storeID = %s
+					"""
+
+		elif choice == 3:
+			address = prompt_for_string("Address: ")
+			phone = prompt_for_string("Phone: ")
+			query = """
+							UPDATE Store
+							SET storeAddress = %s,
+							phoneNumber = %s
+							WHERE storeID = %s
+							"""
+
+		conn.begin()
+		with conn.cursor() as cur:
+			if choice == 1 or choice == 2:
+				lines_affected = cur.execute(query, (change, storeid))
+			else:
+				lines_affected = cur.execute(query, (address, phone, storeid))
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Store did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not update store (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Store updated successfully.")		
 
 
 def delete_store_info(conn):
@@ -539,7 +600,7 @@ def enter_customer_info(conn):
 	else:
 		input("Press enter to commit...")
 		conn.commit()
-		print(f"\Customer added successfully.")
+		print(f"Customer added successfully.")
 
 def update_customer_info(conn):
 	sleep()
@@ -587,7 +648,7 @@ def enter_staff_info(conn):
 	else:
 		input("Press enter to commit...")
 		conn.commit()
-		print(f"\Staff member added successfully.")
+		print(f"Staff member added successfully.")
 
 
 def update_staff_info(conn):
@@ -660,7 +721,7 @@ def generate_staff_rewards(conn):
 
 
 # 3.c NOTE: this is a bit different then all the others
-#run_transaction should use the below operations in it
+#run_transaction should use the below operations in it and maybe even more
 def run_transaction(conn):
 	sleep(1)
 
