@@ -1035,44 +1035,44 @@ def search_inventory(conn):
 
 # 3.a
 def generate_member_rewards(conn):
-	sleep(1)
+	sleep()
 
 
 # 3.b
 def generate_staff_rewards(conn):
-	sleep(1)
+	sleep()
 
 
 # 3.c NOTE: this is a bit different then all the others
 #run_transaction should use the below operations in it and maybe even more
 def run_transaction(conn):
-	sleep(1)
+	sleep()
 
 def check_sale(conn): 
-	sleep(1)
+	sleep()
 
 
 def apply_discount(conn):
-	sleep(1)
+	sleep()
 
 
 def calculate_total_of_transaction(conn):
-	sleep(1)
+	sleep()
 
 
 # 4.a
 def total_sales(conn):
-	sleep(1)
+	sleep()
 
 
 # 4.b
 def merch_stock(conn):
-	sleep(1)
+	sleep()
 
 
 # 4.c
 def customers_total(conn):
-	sleep(1)
+	sleep()
 
 
 if __name__ == "__main__":
