@@ -522,7 +522,7 @@ def enter_customer_info(conn):
 			prompt_for_string("Email: "),
 			prompt_for_string("Phone: "),
 			prompt_for_string("Address: "),
-			prompt_for_int("Status: (1 = Member or 0 = Not)")
+			prompt_for_int("Status (1 = Member or 0 = Not): ")
 		)
 		conn.begin()
 		with conn.cursor() as cur:
@@ -555,7 +555,39 @@ def search_customer_info(conn):
 
 # 1.c
 def enter_staff_info(conn):
-	sleep()
+	""" 
+	Handles all logic to add a customer to the database
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the staff member.")
+		new_tuple = (
+			prompt_for_int("Staff ID: "),
+			prompt_for_string("Name: "),
+			prompt_for_int("Age: "),
+			prompt_for_string("Address: "),
+			prompt_for_string("Title: "),
+			prompt_for_string("Phone: "),
+			prompt_for_string("Email: "),
+			prompt_for_int("Employment Date: ")
+		)
+		conn.begin()
+		with conn.cursor() as cur:
+			sql_insert_emp = """
+				INSERT INTO Staff
+				VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+				"""
+			lines_affected = cur.execute(sql_insert_emp, new_tuple)
+			if lines_affected != 1:
+				raise ValueError("Adding one tuple to Staff did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not add staff member (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"\Staff member added successfully.")
 
 
 def update_staff_info(conn):
