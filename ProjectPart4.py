@@ -1305,7 +1305,7 @@ def increase_inventory(conn):
 				ON DUPLICATE KEY UPDATE quantity = quantity + %s;
 				"""
 			lines_affected = cur.execute(query, (productid, increase, storeid, increase))
-			if lines_affected != 1:
+			if lines_affected < 1:
 				raise ValueError("Increasing quantity did not affect one row...")
 	except (pymysql.MySQLError, ValueError) as e:
 		conn.rollback()
