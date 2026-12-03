@@ -9,6 +9,7 @@ from getpass import getpass
 # GLOBAL CONSTANTS #
 ####################
 
+# This is the initial menu of the display
 OPERATIONS = {
 	1: "Information Processing",
 	2: "Inventory Records",
@@ -86,7 +87,10 @@ REPORTS = {
 # MAIN #
 ########
 
-
+"""
+This is the main function that runs through the display of the Main Menu and allows the user to select what operation they want to perform
+Cycles through after each operation is done
+"""
 def main():
 	# establish DB connection
 	conn = create_connection()
@@ -99,12 +103,15 @@ def main():
 	try:
 		choice = -1
 		while choice != QUIT: 
+			# The initial menu of the operations and quit that the user can choose
 			choice = get_user_choice()
-
 			print("Which task would you like to perform?\n")
 			print(f"--- {OPERATIONS[choice]} ---\n")
 
+
 			if choice == 1:
+				# Information Processing Sections
+				# gives options for what table the user wants to Enter/Update/Delete/Search for
 				choice_a = -1
 				print("\nWhat operation would you like to perform?")
 				for key, value in INFORMATION.items():
@@ -113,102 +120,133 @@ def main():
 
 				
 				if choice_a == 1:
+					# This is for the store table
 					choice_b = -1
 					for key, value in SUBINFO.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
+						# For entering
 						enter_store_info(conn)
 					elif choice_b == 2:
+						# For updating
 						update_store_info(conn)
 					elif choice_b == 3:
+						# For deleting
 						delete_store_info(conn)
 					elif choice_b == 4:
+						# For searching
 						search_store_info(conn)
 
 				elif choice_a == 2:
+					#This is for the customer table
 					choice_b = -1
 					for key, value in SUBINFO.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
+						# For entering
 						enter_customer_info(conn)
 					elif choice_b == 2:
+						# For updating
 						update_customer_info(conn)
 					elif choice_b == 3:
+						# For deleting
 						delete_customer_info(conn)
 					elif choice_b == 4:
+						# For searching
 						search_customer_info(conn)
 
 				elif choice_a == 3:
+					# This is for the staff table
 					choice_b = -1
 					for key, value in SUBINFO.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINFO[choice_b]} ---")
 					if choice_b == 1:
+						# For entering
 						enter_staff_info(conn)
 					elif choice_b == 2:
+						# For updating
 						update_staff_info(conn)
 					elif choice_b == 3:
+						# For deleting
 						delete_staff_info(conn)
 					elif choice_b == 4:
+						# For searching
 						search_staff_info(conn)
 
 			elif choice == 2:
+				# Inventory Management Display 
+				# gives display for where user wants to change product, discount, or inventory section
 				choice_a = -1
 				print("\nWhat operation would you like to perform?")
 				for key, value in INVENTORY.items():
 					print(f"  {key}. {value}")
 				choice_a = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
 
-				
 				if choice_a == 1:
+					# This if for the Product table
 					choice_b = -1
 					for key, value in SUBINVINTORYINFO.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
 					if choice_b == 1:
+						# Entering product
 						enter_product_info(conn)
 					elif choice_b == 2:
+						# Updating product
 						update_product_info(conn)
 					elif choice_b == 3:
+						# Deleting product
 						delete_product_info(conn)
 					elif choice_b == 4:
+						# Searching for product
 						search_product_info(conn)
 
 				elif choice_a == 2:
+					# This is for the Discount table
 					choice_b = -1
 					for key, value in SUBINVINTORYINFO.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 4 corresponding to your choice: ")
 					print(f"--- {SUBINVINTORYINFO[choice_b]} ---")
 					if choice_b == 1:
+						# Entering discount
 						enter_discount_info(conn)
 					elif choice_b == 2:
+						# Updating discount
 						update_discount_info(conn)
 					elif choice_b == 3:
+						# Deleting discount
 						delete_discount_info(conn)
 					elif choice_b == 4:
+						# Searching for discount
 						search_discount_info(conn)
 
 				elif choice_a == 3:
+					# This is for the Inventory table
 					choice_b = -1
 					for key, value in SUBINVITORY.items():
 						print(f"  {key}. {value}")
 					choice_b = prompt_for_int(f"Enter the number between 1 and 3 corresponding to your choice: ")
 					print(f"--- {SUBINVITORY[choice_b]} ---")
 					if choice_b == 1:
+						# Entering or increasing inventory
 						increase_inventory(conn)
 					elif choice_b == 2:
+						# Removing inventory
 						remove_inventory(conn)
 					elif choice_b == 3:
+						# Searching for products in inventory
 						search_inventory(conn)
 
 			elif choice == 3:
+				# Billing and Transaction Records Display
 				print("1. Generate monthly member rewards")
 				print("2. Generate employee reward checks")
 				print("3. Record a new transaction")
@@ -216,10 +254,13 @@ def main():
 				billing_choice = prompt_for_int("Enter 1, 2, or 3: ")
 
 				if billing_choice == 1:
+					# Member rewards
 					generate_member_rewards(conn)
 				elif billing_choice == 2:
+					# Employee rewards
 					generate_staff_rewards(conn)
 				elif billing_choice == 3:
+					# New Transaction
 					run_transaction(conn)
 				else:
 					print("Invalid choice.")
@@ -231,9 +272,6 @@ def main():
 		conn.close()
 		print("Goodbye.")
 
-
-def sleep():
-	return
 
 ##############
 # CONNECTION #
@@ -260,19 +298,6 @@ def create_connection():
 		conn = None
 
 	return conn
-
-####################
-# get to the different definitions
-####################
-
-def get_to_processing():
-	sleep(1)
-
-def get_to_merch():
-	sleep(1)
-
-def get_to_inventory():
-	sleep(1)
 
 
 ####################
@@ -342,141 +367,13 @@ def prompt_for_float(prompt):
 # OPERATIONS #
 ##############
 
-def print_table(conn):
-	"""
-	Prints all contents of a selected table
-	Params:
-		conn: Connection object
-	"""
-	try:
-		with conn.cursor() as cur:
-			cur.execute("SHOW TABLES;")
-			tables = cur.fetchall() # fetchone()
-
-			i = 0
-			for row in tables:
-				print(f" {i}. {row[0]}")
-				i += 1
-
-			# let's avoid SQL injection here...
-			table_num = prompt_for_int("Which table would you like to print? (enter the corresponding number) ")
-			table_name = tables[table_num][0]
-			sql_select_all = f"SELECT * FROM `{table_name}`;"
-			print(sql_select_all)
-			cur.execute(sql_select_all)
-
-			row = cur.fetchone()
-			while row is not None:
-				print(row)
-				row = cur.fetchone()
-
-	except pymysql.MySQLError as e:
-		print("Could not read table:", e)
-
-	
-def add_employee(conn):
-	""" 
-	Handles all logic to add an employee to the database
-	Params:
-		conn: Connection object
-	"""
-	try:
-		print("\nPlease enter the following information about the employee.")
-		new_tuple = (
-			prompt_for_int("Employee ID: "),
-			prompt_for_string("Last name: "),
-			prompt_for_string("First name: "),
-			prompt_for_string("Title: "),
-			prompt_for_int("Supervisor's Employee ID: "),
-			prompt_for_string("Birth date: "),
-			prompt_for_string("Hire date: "),
-			prompt_for_string("Address: "),
-			prompt_for_string("City: "),
-			prompt_for_string("State: "),
-			prompt_for_string("Country: "),
-			prompt_for_string("Postal code: "),
-			prompt_for_string("Phone: "),
-			prompt_for_string("Fax: "),
-			prompt_for_string("Email: ")
-		)
-		conn.begin()
-		with conn.cursor() as cur:
-			sql_insert_emp = """
-				INSERT INTO Employee
-				VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
-				"""
-			lines_affected = cur.execute(sql_insert_emp, new_tuple)
-			if lines_affected != 1:
-				raise ValueError("Adding one tuple to Employee did not affect one row...")
-	except (pymysql.MySQLError, ValueError) as e:
-		conn.rollback()
-		print(f"\nCould not add employee (rolled back): {e}")
-	else:
-		input("Press enter to commit...")
-		conn.commit()
-		print(f"\nEmployee added successfully.")
-
-
-
-def add_album(conn):
-	""" 
-	Handles all logic to add a new album to the database,
-	including its corresponding tracks
-	Params:
-		conn: Connection object
-	"""
-	try:
-		print("\nPlease enter the following information about the album.")
-		album_id = prompt_for_int("Album ID: ")
-		new_tuple = (
-			album_id,
-			prompt_for_string("Title: "),
-			prompt_for_int("Artist ID: ")
-		)
-
-		conn.begin()
-		with conn.cursor() as cur:
-			sql_insert_album = """
-				INSERT INTO Album 
-				VALUES (%s, %s, %s);
-				"""
-			cur.execute(sql_insert_album, new_tuple)
-
-			# Tracks
-			print("\nNext enter the following information about the album's tracks.")
-			num_tracks = prompt_for_int("How many tracks are there? ")
-			for x in range(num_tracks):
-				new_tuple = (
-					prompt_for_string("Name: "),
-					album_id,
-					prompt_for_int("Media Type ID: "),
-					prompt_for_int("Genre ID: "),
-					prompt_for_string("Composer: "),
-					prompt_for_int("Length in milliseconds: "),
-					prompt_for_int("Size in bytes: "),
-					prompt_for_float("Unit price: "),
-				)
-				
-				sql_insert_track = """
-					INSERT INTO Track
-					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
-					"""
-				cur.execute(sql_insert_track, new_tuple)
-	
-	except pymysql.MySQLError as e:
-		conn.rollback()
-		print(f"\nCould not add album and/or tracks (rolled back): {e}")
-
-	else:
-		conn.commit()
-		print(f"\nAlbum added with {num_tracks} track(s) successfully.")
-
 # ###########################
 
-# Code for Each Operation (see part 2)
+# Code for Each Operation listed in our part 2
+# Listed by their section and the part in the Operations part of the assignment
 
-
-# 1.a
+# 1.a 
+# Enter store information 
 def enter_store_info(conn):
 	""" 
 	Handles all logic to add a store to the database
@@ -507,7 +404,7 @@ def enter_store_info(conn):
 		conn.commit()
 		print(f"Store added successfully.")
 
-
+# Update store information
 def update_store_info(conn):
 	""" 
 	Handles all logic to update a store in the database
@@ -572,7 +469,7 @@ def update_store_info(conn):
 		conn.commit()
 		print(f"Store updated successfully.")		
 
-
+# Delete store information
 def delete_store_info(conn):
 	""" 
 	Handles all logic to remove a store to the database
@@ -594,8 +491,13 @@ def delete_store_info(conn):
 		conn.commit()
 		print(f"Store deleted successfully.")
 
-
+# search store information
 def search_store_info(conn):
+	""" 
+		Handles all logic to search for a store in the database
+		Params:
+			conn: Connection object
+		"""
 	STOREOPS = {
 		1: "Search by Store ID",
 		2: "Search by Address",
@@ -628,6 +530,7 @@ def search_store_info(conn):
 		print("Error, try again")
 
 # 1.b
+# Enter customer information
 def enter_customer_info(conn):
 	""" 
 	Handles all logic to add a customer to the database
@@ -750,7 +653,7 @@ def update_customer_info(conn):
 		conn.commit()
 		print(f"Customer updated successfully.")
 
-
+# Helper method for running multiple queries in a commit
 def update_run(conn, query, change, id):
 	""" 
 		Handles all logic to actually put the different queries of updates
@@ -762,11 +665,12 @@ def update_run(conn, query, change, id):
 			customerid: Customer ID of customer being changed
 	"""
 	with conn.cursor() as cur:
-		lines_affected = cur.execute(query, (change, customerid))
+		lines_affected = cur.execute(query, (change, id))
 	if lines_affected != 1:
 			raise ValueError("Updating customer did not effect row.")
 
-
+# delete customer info
+# NOTE: You cannot delete customers who are members as they can't be removed b/c employee rewards
 def delete_customer_info(conn):
 	""" 
 	Handles all logic to remove a customer from the database
@@ -843,7 +747,8 @@ def search_customer_info(conn):
 		print("Error, try again")
 
 
-# 1.c
+# 1.c 
+# Enter staff information
 def enter_staff_info(conn):
 	""" 
 	Handles all logic to add a customer to the database
@@ -860,7 +765,7 @@ def enter_staff_info(conn):
 			prompt_for_string("Title: "),
 			prompt_for_string("Phone: "),
 			prompt_for_string("Email: "),
-			prompt_for_int("Employment Date: ")
+			prompt_for_string("Employment Date: ")
 		)
 		conn.begin()
 		with conn.cursor() as cur:
@@ -879,7 +784,7 @@ def enter_staff_info(conn):
 		conn.commit()
 		print(f"Staff member added successfully.")
 
-
+# Update staff information
 def update_staff_info(conn):
 	""" 
 	Handles all logic to update a staff member in the database
@@ -968,7 +873,7 @@ def update_staff_info(conn):
 		conn.commit()
 		print(f"Staff profile updated successfully.")
 
-
+# Delete staff information
 def delete_staff_info(conn):
 	""" 
 	Handles all logic to remove a staff member to the database
@@ -990,6 +895,7 @@ def delete_staff_info(conn):
 		conn.commit()
 		print(f"Staff member deleted successfully.")
 
+# Search for a specific staff member 
 def search_staff_info(conn):
 	""" 
 		Handles all logic to search for a staff member from the database
@@ -1049,6 +955,7 @@ def search_staff_info(conn):
 
 
 # 2.a
+# enter product information
 def enter_product_info(conn):
 	""" 
 	Handles all logic to add a product to the database
@@ -1080,7 +987,7 @@ def enter_product_info(conn):
 		conn.commit()
 		print(f"Product added successfully.")
 
-
+# update product information
 def update_product_info(conn):
 	""" 
 	Handles all logic to update a product in the database
@@ -1200,7 +1107,6 @@ def search_product_info(conn):
 	except (pymysql.MySQLError, ValueError) as e:
 		print("Error, try again")
 
-#Might want to adjust code for dollars/percent off
 # 2.b
 def enter_discount_info(conn):
 	""" 
