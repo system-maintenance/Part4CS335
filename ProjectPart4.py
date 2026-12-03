@@ -265,8 +265,21 @@ def main():
 				else:
 					print("Invalid choice.")
 			elif choice == 4:
-				sleep(1)
-
+				# Show display
+				for key, value in REPORTS.items():
+					print(f"  {key}. {value}")
+				choice_c = prompt_for_int("Enter 1, 2, or 3: ")
+				if choice_c == 1:
+					# Total Sales
+					total_sales(conn)
+				elif choice_c == 2:
+					# Merchandise Stock
+					merch_stock(conn)
+				elif choice_c == 3:
+					# Customer Total Purchase Amount
+					customers_total(conn)
+				else:
+					print("Invalid choice.")
 
 	finally:
 		conn.close()
@@ -1149,8 +1162,7 @@ def update_discount_info(conn):
 	"""
 	PARAMETERS = {
 		1: "Change End Date",
-		2: "Change Dollars Off",
-		3: "Change Percent Off",
+		2: "Change Percent Off",
 	}
 	
 	try:
@@ -1161,7 +1173,7 @@ def update_discount_info(conn):
 		choice = prompt_for_int("Enter operation numbers with no spaces (e.g. 0123): ")
 		choice_str = str(choice)
 		prodid = prompt_for_int("\nPlease enter the Product ID you want information changed for: ")
-		startDate = prompt_for_int("\nPlease enter the Start Date you want information changed for: ")
+		startDate = prompt_for_string("\nPlease enter the Start Date you want information changed for: ")
 
 		conn.begin()
 		
@@ -1172,24 +1184,16 @@ def update_discount_info(conn):
 					SET endDate = %s
 					WHERE productID = %s AND startDate = %s;
 					"""
-			update_run(conn, query, change, prodid, startDate)
-		if "2" in choice_str:
-			change = prompt_for_int("Dollars Off: ")
-			query = """
-					UPDATE Discount
-					SET dollarsOff = %s
-					WHERE productID = %s AND startDate = %s;
-					"""
-			update_run(conn, query, change, prodid, startDate)
+			update_discount_run(conn, query, change, prodid, startDate)
 
-		if "3" in choice_str:
+		if "2" in choice_str:
 			change = prompt_for_string("Percent Off: ")
 			query = """
 					UPDATE Discount
 					SET percentOff = %s
 					WHERE productID = %s AND startDate = %s;
 					"""
-			update_run(conn, query, change, prodid, startDate)
+			update_discount_run(conn, query, change, prodid, startDate)
 
 	except (pymysql.MySQLError, ValueError) as e:
 		conn.rollback()
@@ -1247,9 +1251,8 @@ def search_discount_info(conn):
 	DISCOPS = {
 		1: "Search by Start Date",
 		2: "Search by End Date",
-		3: "Search by Dollars Off",
-		4: "Search by Percent Off",
-		5: "Search by Product ID",
+		3: "Search by Percent Off",
+		4: "Search by Product ID",
 	}
 	try:
 		choice = -1
@@ -1258,20 +1261,17 @@ def search_discount_info(conn):
 			print(f"  {key}. {value}")
 		choice = prompt_for_int(f"Enter the number between 1 and 5 corresponding to your choice: ")
 		if choice == 1:
-			lookup = prompt_for_int(f"Enter the Start Date to look for: ")
-			query = """SELECT * FROM Discount WHERE startDate = %s"""
+			lookup = prompt_for_string(f"Enter the Start Date to look for: ")
+			query = """SELECT * FROM Discount WHERE startDate = %s;"""
 		if choice == 2:
 			lookup = prompt_for_string(f"Enter the End Date to look for: ")
-			query = """SELECT * FROM Discount WHERE endDate = %s"""
+			query = """SELECT * FROM Discount WHERE endDate = %s;"""
 		if choice == 3:
-			lookup = prompt_for_string(f"Enter the Dollars Off to look for: ")
-			query = """SELECT * FROM Discount WHERE dollarsOff = %s"""
+			lookup = prompt_for_int(f"Enter the Percent Off to look for: ")
+			query = """SELECT * FROM Discount WHERE percentOff = %s;"""
 		if choice == 4:
-			lookup = prompt_for_string(f"Enter the Percent Off to look for: ")
-			query = """SELECT * FROM Discount WHERE percentOff = %s"""
-		if choice == 5:
-				lookup = prompt_for_string(f"Enter the Product ID to look for: ")
-				query = """SELECT * FROM Discount WHERE productID = %s"""
+			lookup = prompt_for_int(f"Enter the Product ID to look for: ")
+			query = """SELECT * FROM Discount WHERE productID = %s;"""
 		conn.begin()
 		with conn.cursor() as cur:
 			cur.execute(query,(lookup,))
@@ -1295,7 +1295,7 @@ def increase_inventory(conn):
 		print("\nPlease enter the following information about the Inventory to increase: ")
 		productid = prompt_for_int("Product Id: "),
 		storeid = prompt_for_int("Store ID: "),
-		increase = prompt_for_int("Increase in Quantity"),
+		increase = prompt_for_int("Increase in Quantity: "),
 		
 		conn.begin()
 		with conn.cursor() as cur:
@@ -1304,7 +1304,7 @@ def increase_inventory(conn):
 				VALUES (%s, %s, %s)
 				ON DUPLICATE KEY UPDATE quantity = quantity + %s;
 				"""
-			lines_affected = cur.execute(query, (productid, quantity, storeid, quantity))
+			lines_affected = cur.execute(query, (productid, increase, storeid, increase))
 			if lines_affected != 1:
 				raise ValueError("Increasing quantity did not affect one row...")
 	except (pymysql.MySQLError, ValueError) as e:
@@ -1325,7 +1325,7 @@ def remove_inventory(conn):
 		print("\nPlease enter the following information about the Inventory to decrease: ")
 		productid = prompt_for_int("Product Id: "),
 		storeid = prompt_for_int("Store ID: "),
-		increase = prompt_for_int("Decrease in Quantity"),
+		decrease = prompt_for_int("Decrease in Quantity: "),
 		
 		conn.begin()
 		with conn.cursor() as cur:
@@ -1334,7 +1334,7 @@ def remove_inventory(conn):
 				SET quantity = quantity - %s
 				WHERE productID = %s AND storeID = %s;
 				"""
-			lines_affected = cur.execute(query, (quantity, productid, storeid))
+			lines_affected = cur.execute(query, (decrease, productid, storeid))
 			if lines_affected != 1:
 				raise ValueError("Increasing quantity did not affect one row...")
 	except (pymysql.MySQLError, ValueError) as e:
@@ -1360,18 +1360,18 @@ def search_inventory(conn):
 				SELECT Store.storeID, Store.storeAddress, Merchandise.productName,StoreStock.quantity
 				FROM StoreStock
 				INNER JOIN Store
-				ON StoreStock.storeID = Store.storeID
+					ON StoreStock.storeID = Store.storeID
 				INNER JOIN Merchandise
-				ON StoreStock.productID = Merchandise.productID
+					ON StoreStock.productID = Merchandise.productID
 				WHERE StoreStock.productID = %s;
 
 				"""
-		cur.execute(query, (productid,))
-		result = cur.fetchall() 
+			cur.execute(query, (productid,))
+			result = cur.fetchall() 
 		if result:
-			print("Discount found!", result)
+			print("Inventory found!", result)
 		else:
-			print("No discount found with that information\n")
+			print("No inventory found with that product ID\n")
 	except (pymysql.MySQLError, ValueError) as e:
 		print("Error, try again")
 
@@ -1664,10 +1664,10 @@ def total_sales(conn):
 			FROM `Transaction`
 			GROUP BY purchaseDate
 			ORDER BY purchaseDate;""",
-		2: """SELECT CONCAT(YEAR(purchaseDate), '-', LPAD(MONTH(purchaseDate), 2, '0')), SUM(totalPrice)
+		2: """SELECT CONCAT(YEAR(purchaseDate), '-', LPAD(MONTH(purchaseDate), 2, '0')) AS Month, SUM(totalPrice)AS TotalSales
 			FROM `Transaction`
-			GROUP BY YEAR(purchaseDate), MONTH(purchaseDate)
-			ORDER BY YEAR(purchaseDate), MONTH(purchaseDate);""",
+			GROUP BY CONCAT(YEAR(purchaseDate), '-', LPAD(MONTH(purchaseDate), 2, '0'))
+			ORDER BY Month;""",
 		3: """SELECT YEAR(purchaseDate), SUM(totalPrice)
 			FROM `Transaction`
 			GROUP BY YEAR(purchaseDate)
