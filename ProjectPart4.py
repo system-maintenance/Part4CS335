@@ -1364,18 +1364,97 @@ def search_discount_info(conn):
 	except (pymysql.MySQLError, ValueError) as e:
 		print("Error, try again")
 
+
 # 2.c
 def increase_inventory(conn):
-	sleep()
-
+	""" 
+	Handles all logic to increase the inventory for new products and returns
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the Inventory to increase: ")
+		productid = prompt_for_int("Product Id: "),
+		storeid = prompt_for_int("Store ID: "),
+		increase = prompt_for_int("Increase in Quantity"),
+		
+		conn.begin()
+		with conn.cursor() as cur:
+			query = """
+				INSERT INTO StoreStock (productID, quantity, storeID)
+				VALUES (%s, %s, %s)
+				ON DUPLICATE KEY UPDATE quantity = quantity + %s;
+				"""
+			lines_affected = cur.execute(query, (productid, quantity, storeid, quantity))
+			if lines_affected != 1:
+				raise ValueError("Increasing quantity did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not increase quantity (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Product inventory increased successfully.")
 
 def remove_inventory(conn):
-	sleep()
-
+	""" 
+	Handles all logic to decrease the inventory for purchases and losses
+	Params:
+		conn: Connection object
+	"""
+	try:
+		print("\nPlease enter the following information about the Inventory to decrease: ")
+		productid = prompt_for_int("Product Id: "),
+		storeid = prompt_for_int("Store ID: "),
+		increase = prompt_for_int("Decrease in Quantity"),
+		
+		conn.begin()
+		with conn.cursor() as cur:
+			query = """
+				UPDATE StoreStock
+				SET quantity = quantity - %s
+				WHERE productID = %s AND storeID = %s;
+				"""
+			lines_affected = cur.execute(query, (quantity, productid, storeid))
+			if lines_affected != 1:
+				raise ValueError("Increasing quantity did not affect one row...")
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not increase quantity (rolled back): {e}")
+	else:
+		input("Press enter to commit...")
+		conn.commit()
+		print(f"Product inventory increased successfully.")
 
 def search_inventory(conn):
-	sleep()
+	""" 
+	Handles all logic to search the inventory for a specific item
+	Params:
+		conn: Connection object
+	"""
+	try:
+		productid = prompt_for_int("Product Id to search for: "),
+		
+		conn.begin()
+		with conn.cursor() as cur:
+			query = """
+				SELECT Store.storeID, Store.storeAddress, Merchandise.productName,StoreStock.quantity
+				FROM StoreStock
+				INNER JOIN Store
+				ON StoreStock.storeID = Store.storeID
+				INNER JOIN Merchandise
+				ON StoreStock.productID = Merchandise.productID
+				WHERE StoreStock.productID = %s;
 
+				"""
+		cur.execute(query, (productid,))
+		result = cur.fetchall() 
+		if result:
+			print("Discount found!", result)
+		else:
+			print("No discount found with that information\n")
+	except (pymysql.MySQLError, ValueError) as e:
+		print("Error, try again")
 
 # 3.a
 def generate_member_rewards(conn):
