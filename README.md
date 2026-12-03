@@ -5,7 +5,7 @@ Code organization is in one file just to keep it all accessible since the main f
 Ingrid:
   *We should all create a category to add our contributions*
   Isabel:
-  Fixing part 2 issues and creating last 5 functions
+  Fixing part 2 issues and creating last 7 functions
 ...
 
 ------------------------------------------
