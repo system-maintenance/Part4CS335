@@ -209,7 +209,20 @@ def main():
 						search_inventory(conn)
 
 			elif choice == 3:
-				sleep(1)
+				print("1. Generate monthly member rewards")
+				print("2. Generate employee reward checks")
+				print("3. Record a new transaction")
+
+				billing_choice = prompt_for_int("Enter 1, 2, or 3: ")
+
+				if billing_choice == 1:
+					generate_member_rewards(conn)
+				elif billing_choice == 2:
+					generate_staff_rewards(conn)
+				elif billing_choice == 3:
+					run_transaction(conn)
+				else:
+					print("Invalid choice.")
 			elif choice == 4:
 				sleep(1)
 
@@ -1035,12 +1048,94 @@ def search_inventory(conn):
 
 # 3.a
 def generate_member_rewards(conn):
-	sleep()
+	"""
+	Prints monthly purchases and reward points for each active member
+	who made a purchase during the selected month.
+	Params:
+		conn: Open database connection
+	"""
+	month = prompt_for_int("Month (1-12): ")
+	year = prompt_for_int("Year: ")
+
+	if month < 1 or month > 12:
+		print("Please enter a month between 1 and 12.")
+		return
+
+	start_date = f"{year}-{month}-01"
+	if month == 12:
+		end_date = f"{year + 1}-01-01"
+	else:
+		end_date = f"{year}-{month + 1}-01"
+
+	query = """
+		SELECT Customer.customerID, Customer.firstName, Customer.lastName,
+		       Customer.email, SUM(`Transaction`.totalPrice)
+		FROM Customer, `Transaction`
+		WHERE Customer.customerID = `Transaction`.customerID
+		  AND Customer.status = 1
+		  AND `Transaction`.purchaseDate >= %s
+		  AND `Transaction`.purchaseDate < %s
+		GROUP BY Customer.customerID, Customer.firstName,
+		         Customer.lastName, Customer.email
+	"""
+
+	try:
+		with conn.cursor() as cur:
+			cur.execute(query, (start_date, end_date))
+			members = cur.fetchall()
+
+		if not members:
+			print("No active members made purchases that month.")
+
+		for customer_id, first, last, email, total in members:
+			points = total * 2 / 100
+			print(f"Reward notice for {first} {last} during {month}/{year}")
+			print(f"Customer ID: {customer_id}")
+			print(f"Email: {email}")
+			print(f"Monthly purchases: ${total:.2f}")
+			print(f"Reward points: {points:.2f}")
+
+	except pymysql.MySQLError as e:
+		print("Could not generate member rewards:", e)
 
 
 # 3.b
 def generate_staff_rewards(conn):
-	sleep()
+	"""
+	Prints a check for each employee who helped with a sign up
+	during the selected quarter.
+	Params:
+		conn: Open database connection
+	"""
+	start_date = prompt_for_string("Quarter start date (YYYY-MM-DD): ")
+	end_date = prompt_for_string("Quarter end date (YYYY-MM-DD): ")
+
+	query = """
+		SELECT Staff.staffID, Staff.name, COUNT(*)
+		FROM Staff, SignUp
+		WHERE Staff.staffID = SignUp.staffID
+		  AND SignUp.`date` >= %s
+		  AND SignUp.`date` <= %s
+		GROUP BY Staff.staffID, Staff.name
+	"""
+
+	try:
+		with conn.cursor() as cur:
+			cur.execute(query, (start_date, end_date))
+			employees = cur.fetchall()
+
+		if not employees:
+			print("No employees helped with sign-ups during that quarter.")
+
+		for staff_id, name, signups in employees:
+			amount = signups * 25
+			print(f"Reward check for {name} from {start_date} to {end_date}")
+			print(f"Staff ID: {staff_id}")
+			print(f"Sign-ups: {signups}")
+			print(f"Check amount: ${amount:.2f}")
+
+	except pymysql.MySQLError as e:
+		print("Could not generate employee reward checks:", e)
 
 
 # 3.c NOTE: this is a bit different then all the others
