@@ -1053,26 +1053,220 @@ def check_sale(conn):
 
 
 def apply_discount(conn):
-	sleep()
+	def apply_discount(conn):
+		"""
+		Op 28: Shows a product's price before and after any active discount.
+		Params:
+			conn: Connection object
+		"""
+	try:
+		product_id = prompt_for_int("Product ID: ")
+		quantity = prompt_for_int("Quantity: ")
+		purchase_date = prompt_for_string("Purchase date (YYYY-MM-DD): ")
+		query = """
+			SELECT m.productName, m.sellPrice,
+				COALESCE(d.percentOff, 0),
+				ROUND(%s * m.sellPrice * (100 - COALESCE(d.percentOff, 0)) / 100, 2)
+			FROM Merchandise m
+			LEFT JOIN Discount d
+				ON d.productID = m.productID
+				AND %s BETWEEN d.startDate AND d.endDate
+			WHERE m.productID = %s;
+			"""
+		with conn.cursor() as cur:
+			cur.execute(query, (quantity, purchase_date, product_id))
+			result = cur.fetchone()
+		if result is None:
+			print(f"\nNo product found with ID {product_id}.")
+		else:
+			name, sell_price, percent_off, discounted_total = result
+			print(f"\nProduct: {name}")
+			print(f"Original price: ${sell_price:.2f} each")
+			print(f"Discount applied: {percent_off}% off")
+			print(f"Discounted price for {quantity}: ${discounted_total:.2f}")
+	except pymysql.MySQLError as e:
+		print(f"\nCould not apply discount: {e}")
 
 
 def calculate_total_of_transaction(conn):
-	sleep()
+	def calculate_total_of_transaction(conn):
+		"""
+		Op 29: Calculates and saves a transaction's total, with discounts.
+		Params:
+			conn: Connection object
+		"""
+	try:
+		transaction_id = prompt_for_int("Transaction ID: ")
+		update_query = """
+			UPDATE `Transaction` t
+			SET t.totalPrice = (
+				SELECT COALESCE(ROUND(SUM(tq.quantity * m.sellPrice
+					* (100 - COALESCE(d.percentOff, 0)) / 100), 2), 0)
+				FROM TransactQuant tq
+				INNER JOIN Merchandise m ON m.productID = tq.productID
+				LEFT JOIN Discount d
+					ON d.productID = tq.productID
+					AND t.purchaseDate BETWEEN d.startDate AND d.endDate
+				WHERE tq.transactionID = t.transactionID
+			)
+			WHERE t.transactionID = %s;
+			"""
+		conn.begin()
+		with conn.cursor() as cur:
+			cur.execute("SELECT COUNT(*) FROM `Transaction` WHERE transactionID = %s;", (transaction_id,))
+			if cur.fetchone()[0] == 0:
+				raise ValueError(f"No transaction found with ID {transaction_id}.")
+			cur.execute(update_query, (transaction_id,))
+			cur.execute("SELECT totalPrice FROM `Transaction` WHERE transactionID = %s;", (transaction_id,))
+			total = cur.fetchone()[0]
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not calculate total (rolled back): {e}")
+	else:
+		conn.commit()
+		print(f"\nTotal price of transaction {transaction_id}: ${total:.2f}")
+
+
 
 
 # 4.a
 def total_sales(conn):
-	sleep()
+	def total_sales(conn):
+		"""
+		Op 30: Shows total sales by day, month, or year.
+		Params:
+			conn: Connection object
+		"""
+	PERIODS = {
+		1: "By Day",
+		2: "By Month",
+		3: "By Year",
+	}
+	queries = {
+		1: """SELECT purchaseDate, SUM(totalPrice)
+			FROM `Transaction`
+			GROUP BY purchaseDate
+			ORDER BY purchaseDate;""",
+		2: """SELECT CONCAT(YEAR(purchaseDate), '-', LPAD(MONTH(purchaseDate), 2, '0')), SUM(totalPrice)
+			FROM `Transaction`
+			GROUP BY YEAR(purchaseDate), MONTH(purchaseDate)
+			ORDER BY YEAR(purchaseDate), MONTH(purchaseDate);""",
+		3: """SELECT YEAR(purchaseDate), SUM(totalPrice)
+			FROM `Transaction`
+			GROUP BY YEAR(purchaseDate)
+			ORDER BY YEAR(purchaseDate);""",
+	}
+	try:
+		print("\nHow would you like to group total sales?")
+		for key, value in PERIODS.items():
+			print(f"  {key}. {value}")
+		choice = -1
+		while choice not in PERIODS:
+			choice = prompt_for_int("Enter the number between 1 and 3 corresponding to your choice: ")
+		with conn.cursor() as cur:
+			cur.execute(queries[choice])
+			rows = cur.fetchall()
+		if not rows:
+			print("\nNo sales found.")
+		else:
+			print(f"\nTotal Sales {PERIODS[choice]}:")
+			for period, total in rows:
+				print(f"  {period}: ${total:.2f}")
+	except pymysql.MySQLError as e:
+		print(f"\nCould not generate sales report: {e}")
 
 
 # 4.b
 def merch_stock(conn):
-	sleep()
+	def merch_stock(conn):
+		"""
+		Op 31: Shows stock for one store or one product.
+		Params:
+			conn: Connection object
+		"""
+	OPTIONS = {
+		1: "Stock for one store",
+		2: "Stock for one product",
+	}
+	try:
+		print("\nWhich stock report would you like?")
+		for key, value in OPTIONS.items():
+			print(f"  {key}. {value}")
+		choice = -1
+		while choice not in OPTIONS:
+			choice = prompt_for_int("Enter the number between 1 and 2 corresponding to your choice: ")
+
+		with conn.cursor() as cur:
+			if choice == 1:
+				store_id = prompt_for_int("Store ID: ")
+				cur.execute("""
+					SELECT m.productID, m.productName, ss.quantity
+					FROM StoreStock ss
+					INNER JOIN Merchandise m ON m.productID = ss.productID
+					WHERE ss.storeID = %s
+					ORDER BY m.productID;
+					""", (store_id,))
+				rows = cur.fetchall()
+				if not rows:
+					print(f"\nNo stock found for store {store_id}.")
+				else:
+					print(f"\nStock at store {store_id}:")
+					for product_id, name, quantity in rows:
+						print(f"  Product {product_id} ({name}): {quantity}")
+			else:
+				product_id = prompt_for_int("Product ID: ")
+				cur.execute("""
+					SELECT st.storeID, st.storeAddress, ss.quantity
+					FROM StoreStock ss
+					INNER JOIN Store st ON st.storeID = ss.storeID
+					WHERE ss.productID = %s
+					ORDER BY st.storeID;
+					""", (product_id,))
+				rows = cur.fetchall()
+				if not rows:
+					print(f"\nNo store has product {product_id} in stock.")
+				else:
+					print(f"\nStock of product {product_id}:")
+					for store_id, address, quantity in rows:
+						print(f"  Store {store_id} ({address}): {quantity}")
+	except pymysql.MySQLError as e:
+		print(f"\nCould not generate stock report: {e}")
+
+
 
 
 # 4.c
 def customers_total(conn):
-	sleep()
+	def customers_total(conn):
+		"""
+		Op 32: Shows how much a customer spent between two dates.
+		Params:
+			conn: Connection object
+		"""
+	try:
+		customer_id = prompt_for_int("Customer ID: ")
+		start_date = prompt_for_string("Start date (YYYY-MM-DD): ")
+		end_date = prompt_for_string("End date (YYYY-MM-DD): ")
+		conn.begin()
+		with conn.cursor() as cur:
+			cur.execute("SELECT firstName, lastName FROM Customer WHERE customerID = %s;", (customer_id,))
+			customer = cur.fetchone()
+			if customer is None:
+				raise ValueError(f"No customer found with ID {customer_id}.")
+			cur.execute("""
+				SELECT COALESCE(SUM(totalPrice), 0)
+				FROM `Transaction`
+				WHERE customerID = %s
+				AND purchaseDate BETWEEN %s AND %s;
+				""", (customer_id, start_date, end_date))
+			total = cur.fetchone()[0]
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not get customer total (rolled back): {e}")
+	else:
+		conn.commit()
+		first, last = customer
+		print(f"\n{first} {last} spent ${total:.2f} from {start_date} to {end_date}.")
 
 
 if __name__ == "__main__":
