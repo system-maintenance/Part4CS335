@@ -1046,10 +1046,103 @@ def generate_staff_rewards(conn):
 # 3.c NOTE: this is a bit different then all the others
 #run_transaction should use the below operations in it and maybe even more
 def run_transaction(conn):
-	sleep()
+	"""
+	Op 26: Records a transaction, its items, updates stock, and calculates the total.
+	Params:
+		conn: Connection object
+	"""
+	try:
+		transaction_id = prompt_for_int("Transaction ID: ")
+		purchase_date = prompt_for_string("Purchase date (YYYY-MM-DD): ")
+		store_id = prompt_for_int("Store ID: ")
+		customer_id = prompt_for_int("Customer ID: ")
 
-def check_sale(conn): 
-	sleep()
+		items = {}
+		print("\nEnter each product bought. Enter 0 for the Product ID when you are done.")
+		while True:
+			product_id = prompt_for_int("  Product ID: ")
+			if product_id == 0:
+				if items:
+					break
+				print("  A transaction needs at least one product.")
+				continue
+			quantity = prompt_for_int("  Quantity: ")
+			if quantity < 1:
+				print("  Quantity must be at least 1.")
+				continue
+			items[product_id] = items.get(product_id, 0) + quantity
+
+		total_query = """
+			UPDATE `Transaction` t
+			SET t.totalPrice = (
+				SELECT COALESCE(ROUND(SUM(tq.quantity * m.sellPrice
+					* (100 - COALESCE(d.percentOff, 0)) / 100), 2), 0)
+				FROM TransactQuant tq
+				INNER JOIN Merchandise m ON m.productID = tq.productID
+				LEFT JOIN Discount d
+					ON d.productID = tq.productID
+					AND t.purchaseDate BETWEEN d.startDate AND d.endDate
+				WHERE tq.transactionID = t.transactionID
+			)
+			WHERE t.transactionID = %s;
+			"""
+
+		conn.begin()
+		with conn.cursor() as cur:
+			cur.execute("""
+				INSERT INTO `Transaction` (transactionID, purchaseDate, totalPrice, storeID, customerID)
+				VALUES (%s, %s, 0, %s, %s);
+				""", (transaction_id, purchase_date, store_id, customer_id))
+
+			for product_id, quantity in items.items():
+				cur.execute("""
+					INSERT INTO TransactQuant (quantity, productID, transactionID)
+					VALUES (%s, %s, %s);
+					""", (quantity, product_id, transaction_id))
+				lines_affected = cur.execute("""
+					UPDATE StoreStock
+					SET quantity = quantity - %s
+					WHERE productID = %s AND storeID = %s AND quantity >= %s;
+					""", (quantity, product_id, store_id, quantity))
+				if lines_affected != 1:
+					raise ValueError(f"Store {store_id} does not have {quantity} of product {product_id} in stock.")
+
+			cur.execute(total_query, (transaction_id,))
+			cur.execute("SELECT totalPrice FROM `Transaction` WHERE transactionID = %s;", (transaction_id,))
+			total = cur.fetchone()[0]
+	except (pymysql.MySQLError, ValueError) as e:
+		conn.rollback()
+		print(f"\nCould not record transaction (rolled back): {e}")
+	else:
+		conn.commit()
+		print(f"\nTransaction {transaction_id} recorded successfully. Total after discounts: ${total:.2f}")
+	
+
+def check_sale(conn):
+	"""
+	Op 27: Checks if a product is on sale on a given date.
+	Params:
+		conn: Connection object
+	"""
+	try:
+		product_id = prompt_for_int("Product ID: ")
+		check_date = prompt_for_string("Date (YYYY-MM-DD): ")
+		with conn.cursor() as cur:
+			cur.execute("""
+				SELECT startDate, endDate, percentOff
+				FROM Discount
+				WHERE productID = %s
+				AND startDate <= %s
+				AND endDate >= %s;
+				""", (product_id, check_date, check_date))
+			result = cur.fetchone()
+		if result is None:
+			print(f"\nProduct {product_id} is not on sale on {check_date}.")
+		else:
+			start_date, end_date, percent_off = result
+			print(f"\nProduct {product_id} is on sale: {percent_off}% off from {start_date} to {end_date}.")
+	except pymysql.MySQLError as e:
+		print(f"\nCould not check sale: {e}")
 
 
 def apply_discount(conn):
