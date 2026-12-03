@@ -102,7 +102,7 @@ def main():
 
 	try:
 		choice = -1
-		while choice != QUIT: 
+		while choice == QUIT:
 			# The initial menu of the operations and quit that the user can choose
 			choice = get_user_choice()
 			print("Which task would you like to perform?\n")
@@ -265,25 +265,25 @@ def main():
 				else:
 					print("Invalid choice.")
 			elif choice == 4:
-				# Show display
-				for key, value in REPORTS.items():
-					print(f"  {key}. {value}")
-				choice_c = prompt_for_int("Enter 1, 2, or 3: ")
-				if choice_c == 1:
-					# Total Sales
-					total_sales(conn)
-				elif choice_c == 2:
-					# Merchandise Stock
-					merch_stock(conn)
-				elif choice_c == 3:
-					# Customer Total Purchase Amount
-					customers_total(conn)
-				else:
-					print("Invalid choice.")
+                print("\nWhat report would you like to generate?")
+                for key, value in REPORTS.items():
+                    print(f"  {key}. {value}")
+                r_choice = prompt_for_int("Enter the number between 1 and 3 corresponding to your choice: ")
+                if r_choice == 1:
+                    total_sales(conn)
+                elif r_choice == 2:
+                    merch_stock(conn)
+                elif r_choice == 3:
+                    customers_total(conn)
+                else:
+                    print("Invalid choice.")
 
 	finally:
 		conn.close()
 		print("Goodbye.")
+
+def sleep(seconds=0):
+    return
 
 
 ##############
@@ -311,6 +311,20 @@ def create_connection():
 		conn = None
 
 	return conn
+
+####################
+# get to the different definitions
+####################
+
+# [ĐÃ SỬA - sleep(1)] Các hàm điều hướng placeholder chưa dùng (đổi sang sleep(seconds=0) để không lỗi khi gọi)
+def get_to_processing():
+	sleep(1)
+
+def get_to_merch():
+	sleep(1)
+
+def get_to_inventory():
+	sleep(1)
 
 
 ####################
