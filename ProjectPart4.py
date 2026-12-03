@@ -632,15 +632,16 @@ def enter_customer_info(conn):
 			prompt_for_string("Address: "),
 			prompt_for_int("Status (1 = Member or 0 = Not): ")
 		)
+		if new_tuple[6] == 1:
+			signup_date = prompt_for_string("Sign-up date (YYYY-MM-DD): ")
+			store_id = prompt_for_int("Store ID where they signed up: ")
+			staff_id = prompt_for_int("Staff ID who signed them up: ")
 		conn.begin()
 		with conn.cursor() as cur:
-			sql_insert_emp = """
-				INSERT INTO Customer
-				VALUES (%s, %s, %s, %s, %s, %s, %s);
-				"""
-			lines_affected = cur.execute(sql_insert_emp, new_tuple)
-			if lines_affected != 1:
-				raise ValueError("Adding one tuple to Customer did not affect one row...")
+			cur.execute("INSERT INTO Customer VALUES (%s, %s, %s, %s, %s, %s, %s);", new_tuple)
+			if new_tuple[6] == 1:
+				cur.execute("INSERT INTO SignUp VALUES (%s, %s, %s, %s);",
+					(signup_date, new_tuple[0], store_id, staff_id))
 	except (pymysql.MySQLError, ValueError) as e:
 		conn.rollback()
 		print(f"\nCould not add customer (rolled back): {e}")
@@ -969,7 +970,6 @@ def enter_discount_info(conn):
 		new_tuple = (
 			prompt_for_string("Start Date: "),
 			prompt_for_string("End Date: "),
-			prompt_for_int("Dollars Off: "),
 			prompt_for_int("Percent Off: "),
 			prompt_for_int("Product ID: "),
 		)
